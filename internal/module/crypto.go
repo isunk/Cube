@@ -12,6 +12,7 @@ import (
 	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/asn1"
 	"encoding/pem"
 	"fmt"
 	"math/big"
@@ -589,7 +590,18 @@ func (c *CryptoSm2Client) Sign(input []byte, key []byte, options map[string]inte
 
 	var r, s *big.Int
 	if strings.ToLower(hash) == "sm3" {
-		r, s, err = sm2.SignWithSM2(rand.Reader, &privateKey.PrivateKey, uid, input)
+		// 新版 gmsm 移除了 SignWithSM2，改用 SignASN1 签名后解析出 r/s
+		sig, err := sm2.SignASN1(rand.Reader, privateKey, input, sm2.NewSM2SignerOption(true, uid))
+		if err != nil {
+			return nil, err
+		}
+		var sm2Sig struct {
+			R, S *big.Int
+		}
+		if _, err := asn1.Unmarshal(sig, &sm2Sig); err != nil {
+			return nil, err
+		}
+		r, s = sm2Sig.R, sm2Sig.S
 	} else {
 		r, s, err = sm2.Sign(rand.Reader, &privateKey.PrivateKey, input)
 	}
@@ -634,7 +646,14 @@ func (c *CryptoSm2Client) Verify(input []byte, sign []byte, key []byte, options 
 	r := new(big.Int).SetBytes(sign[:32])
 	s := new(big.Int).SetBytes(sign[32:])
 	if strings.ToLower(hash) == "sm3" {
-		return sm2.VerifyWithSM2(publicKey, uid, input, r, s), nil
+		// 新版 gmsm 移除了 VerifyWithSM2，将 r/s 编码为 ASN1 后用 VerifyASN1WithSM2 验证
+		sig, err := asn1.Marshal(struct {
+			R, S *big.Int
+		}{r, s})
+		if err != nil {
+			return false, err
+		}
+		return sm2.VerifyASN1WithSM2(publicKey, uid, input, sig), nil
 	}
 	return sm2.Verify(publicKey, input, r, s), nil
 }

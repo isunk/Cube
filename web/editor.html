@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no"><!-- 网页的宽度自动适应手机屏幕的宽度 -->
     <title>Loading</title>
-    <link rel="stylesheet" data-name="vs/editor/editor.main" href="/libs/monaco-editor@0.55.1/min/vs/editor/editor.main.css">
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="/libs/monaco-editor@0.57.0/min/vs/editor/editor.main.css">
     <style>
         * {
             margin: 0;
@@ -114,11 +114,11 @@
             <div style="flex-grow: 1; position: relative;"></div>
         </div>
     </div>
-    <script src="/libs/typescript@5.9.2/lib/typescript.min.js"></script>
+    <script src="/libs/typescript@5.9.3/lib/typescript.min.js"></script>
     <script src="/libs/sweetalert@2.1.2/dist/sweetalert.min.js"></script>
-    <script src="/libs/monaco-editor@0.55.1/min/vs/loader.js"></script>
+    <script src="/libs/monaco-editor@0.57.0/min/vs/loader.js"></script>
     <script>
-        require.config({ paths: { "vs": window.location.origin + "/libs/monaco-editor@0.55.1/min/vs" } })
+        require.config({ paths: { "vs": window.location.origin + "/libs/monaco-editor@0.57.0/min/vs" } })
         require(["vs/editor/editor.main"], (app => app.mount.bind(app))({
             // 示例模板代码
             examples: {

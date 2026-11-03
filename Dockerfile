@@ -1,4 +1,4 @@
-FROM golang:1.24 AS builder
+FROM golang:1.26 AS builder
 WORKDIR /app
 COPY . .
 RUN sed -i '/go RunMonitor()/d' ./main.go

@@ -25,17 +25,17 @@ export default {
             const marked = await $import("marked")
             marked.use({
                 renderer: {
-                    link(href, title, text) {
-                        if (/^[\w\/\-]+\.md/i.test(href)) {
-                            href = "#/document?" + href
+                    link(token) {
+                        if (/^[\w\/\-]+\.md/i.test(token.href)) {
+                            token.href = "#/document?" + token.href
                         }
-                        return this.__proto__.link(href, title, text)
+                        return false // 返回 false 回退到默认渲染
                     },
-                    code(code, type, escaped) {
-                        if (type === "mermaid") {
-                            return '<div class="mermaid">' + code + '</div>'
+                    code({ text, lang }) {
+                        if (lang === "mermaid") {
+                            return '<div class="mermaid">' + text + '</div>'
                         }
-                        return this.__proto__.code(code, type, escaped)
+                        return false
                     },
                 },
             })
@@ -136,7 +136,7 @@ export default {
                 },
                 flowchart: { curve: "stepBefore" },
             })
-            mermaid.init().then(() => this.setSvgScalable())
+            mermaid.run().then(() => this.setSvgScalable())
         },
         setSvgScalable() {
             const ContentRef = this.$refs.ContentRef

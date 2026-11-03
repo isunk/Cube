@@ -155,8 +155,8 @@ func TestWorkerRegexp(t *testing.T) {
 		run(t, []tc{
 			{"lookahead 后 p{L} 生效", `/a(?!b)[\p{L}]/u.test("ac")`, "true"},
 			{"lookahead 后 p{N} 生效", `/x(?!y)[\p{N}]/u.test("x5")`, "true"},
-			{"无 lookahead 时 p{L} 退化", `/\p{L}/u.test("a")`, "false"},
-			{"字符类 p{L} 当作字面量 p", `/[\p{L}_$]/gu.test("p")`, "true"},
+			{"无 lookahead 时 p{L} 生效", `/\p{L}/u.test("a")`, "true"},
+			{"字符类 p{L} 匹配字母", `/[\p{L}_$]/gu.test("p")`, "true"},
 		})
 	})
 }
